@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "npm run build -w @english-checkpoint/shared && tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "npm run build -w @english-checkpoint/shared && tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build -w @english-checkpoint/shared && npm run build && node --test tests/*.test.mjs"
+    "test": "npm run build && node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@english-checkpoint/shared": "0.1.0",
@@ -23,6 +23,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
     "@types/node": "^22.18.0",
-    "tsx": "^4.20.0"
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
   }
 }

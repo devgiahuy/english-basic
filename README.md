@@ -131,3 +131,23 @@ Node phục vụ web build và API cùng origin, hỗ trợ truy cập thẳng c
 Sau khi build, chạy `npm run test:production` để kiểm tra local bằng server tạm và không dùng thông tin bí mật hoặc truy vấn hosted. Phase 6 đã pass lint, typecheck, 9/9 API tests, production build và production smoke test; xác minh route guard trên trình duyệt khi chưa đăng nhập. Chưa kiểm thử giao diện checkpoint bằng tài khoản thật ở phase này.
 
 Chưa có URL production hoặc hosting được duyệt. Trước khi triển khai thật: xác nhận nền tảng và domain, xem trước Auth Site URL và redirect URL `https://<domain>/reset-password`, xin phê duyệt riêng trước mọi thay đổi config hosted. Không cần sửa database Phase 6. Không đưa secret đã từng chia sẻ vào production; sau khi thay bằng key mới ở backend, thu hồi key cũ trong dashboard.
+
+## 10. Phase 7.1 — Triển khai hai project Vercel từ cùng repository
+
+Chọn Root Directory `apps/api` (Express) và `apps/web` (Vite) ở hai project Vercel, giữ bật **Include source files outside of the Root Directory in the Build Step**. Cả hai app phụ thuộc `packages/shared` và lockfile ở root repository. Không deploy riêng từng thư mục thiếu workspace files.
+
+Các file `apps/api/vercel.json` và `apps/web/vercel.json` quy định:
+
+| Setting | Backend | Frontend |
+| --- | --- | --- |
+| Install Command | `npm ci --include=dev` | `npm ci --include=dev` |
+| Build Command | `npm run build` | `npm run build:production` |
+| Framework Preset | Express | Vite |
+| Output Directory | Automatic | `dist` |
+
+Lỗi `tsc: command not found` xảy ra khi dependency TypeScript (devDependency) không được cài, thường do đặt `NODE_ENV=production` khi chạy npm install. Giữ TypeScript ở devDependencies của từng workspace, cài bằng `--include=dev` và commit lockfile cập nhật. Mỗi app tự build shared trước khi biên dịch. Không cần cài TypeScript global. Vercel import default Express app từ `apps/api/src/app.ts`; frontend có SPA rewrite để tải lại route React Router.
+
+- Backend: `NODE_ENV=production`, `SERVE_WEB=false`, `CLIENT_URL` = HTTPS origin của frontend (không dấu / cuối), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (Secret, chỉ backend). Không cần `PORT`, `HOST`, database password hoặc `DATABASE_URL`.
+- Frontend: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_URL` = HTTPS URL của backend + `/api/v1`. Không đặt secret trong biến VITE. Sau khi sửa env, redeploy project.
+- Push các thay đổi source, cấu hình và `package-lock.json`; không đưa `.env.hosted`, `.env.local`, `.vercel/` hoặc `node_modules/` lên Git. Redeploy không dùng build cache cũ nếu lần trước cài thiếu devDependencies.
+- Kiểm tra backend qua `/api/v1/health`; frontend bằng đăng nhập, reload `/checkpoints`, nộp bài và reset mật khẩu. Phần cấu hình redirect Auth trên hosted Supabase vẫn yêu cầu duyệt riêng.

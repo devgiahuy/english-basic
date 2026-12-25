@@ -65,3 +65,7 @@ const errorHandler: ErrorRequestHandler = (error, _request, response, next) => {
 };
 
 app.use(errorHandler);
+
+// Vercel's Express integration imports this entrypoint as a serverless handler.
+// Local development and the standalone production service still use server.ts.
+export default app;

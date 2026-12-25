@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host localhost --strictPort --mode hosted",
-    "build": "tsc -p tsconfig.json --noEmit && vite build --mode hosted",
-    "build:production": "tsc -p tsconfig.json --noEmit && vite build --mode production",
+    "build": "npm run build -w @english-checkpoint/shared && tsc -p tsconfig.json --noEmit && vite build --mode hosted",
+    "build:production": "npm run build -w @english-checkpoint/shared && tsc -p tsconfig.json --noEmit && vite build --mode production",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "preview": "vite preview"
   },
@@ -28,6 +28,7 @@
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",
     "tailwindcss": "^4.1.11",
+    "typescript": "^5.9.3",
     "vite": "^7.1.0"
   }
 }
