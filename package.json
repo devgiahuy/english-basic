@@ -1,0 +1,32 @@
+{
+  "name": "english-checkpoint",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "npm run build -w @english-checkpoint/shared && concurrently -k -n WEB,API \"npm run dev -w @english-checkpoint/web\" \"npm run dev -w @english-checkpoint/api\"",
+    "dev:web": "npm run build -w @english-checkpoint/shared && npm run dev -w @english-checkpoint/web",
+    "dev:api": "npm run dev -w @english-checkpoint/api",
+    "build": "npm run build -w @english-checkpoint/shared && npm run build -w @english-checkpoint/api && npm run build -w @english-checkpoint/web",
+    "build:production": "npm run build -w @english-checkpoint/shared && npm run build -w @english-checkpoint/api && npm run build:production -w @english-checkpoint/web",
+    "start": "npm run start -w @english-checkpoint/api",
+    "test:production": "node apps/api/tests/production-smoke.mjs",
+    "typecheck": "npm run build -w @english-checkpoint/shared && npm run typecheck -w @english-checkpoint/api && npm run typecheck -w @english-checkpoint/web",
+    "lint": "eslint .",
+    "supabase:init": "supabase init",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.5.0",
+    "supabase": "^3.4.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0"
+  }
+}

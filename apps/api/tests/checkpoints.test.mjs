@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {randomUUID} from 'node:crypto';
+import {evaluateCheckpoints} from '../dist/modules/exercises/checkpoints.js';
+import {gradeExercise,submissionSchema,extractListeningScript} from '../dist/modules/exercises/grading.js';
+import {countEmailWords} from '@english-checkpoint/shared';
+
+const scores={content:2,accuracy:2,clarity:1,interaction:1};
+const practice=(assessment={},rubric_scores=scores)=>({correct_count:null,question_count:null,rubric_scores,response:{mode:'practice',text:'fixture',references:[],assessment}});
+const quiz=(n)=>({correct_count:n,question_count:10,rubric_scores:null,response:{mode:'quiz',answers:{},review:[]}});
+const status=(map,code)=>evaluateCheckpoints(map).checkpoints.find(c=>c.code===code);
+const week4={speaking_seconds:45,listening_correct:9,listening_total:10,schedule_day:true,schedule_time:true,schedule_timezone:true};
+test('checkpoint evaluates boundaries, keeps zero and false distinct from missing, and uses latest submitted measurements',()=>{
+  const map=new Map();
+  assert.equal(status(map,'week4').status,'pending');
+  map.set('T04-checkpoint',practice(week4));assert.equal(status(map,'week4').status,'passed');
+  map.set('T04-checkpoint',practice({...week4,speaking_seconds:60}));assert.equal(status(map,'week4').status,'passed');
+  map.set('T04-checkpoint',practice({...week4,speaking_seconds:61}));assert.equal(status(map,'week4').status,'needs_review');
+  map.set('T04-checkpoint',practice({...week4,listening_correct:0,schedule_timezone:false}));assert.equal(status(map,'week4').status,'needs_review');
+  map.set('T04-checkpoint',practice({...week4,schedule_timezone:undefined}));assert.equal(status(map,'week4').status,'pending');
+  map.set('T08-checkpoint',practice({speaking_seconds:90,measurement_correct:4}));assert.equal(status(map,'week8').status,'passed');
+  map.set('T08-checkpoint',practice({speaking_seconds:90,measurement_correct:4},{...scores,accuracy:1,clarity:2}));assert.equal(status(map,'week8').status,'needs_review');
+  map.set('T12-final-writing',practice({email_word_count:80,pending_status_confirmed:true}));assert.equal(status(map,'week12').status,'pending');
+  map.set('T12-final-speaking',practice({speaking_seconds:180,pending_status_confirmed:true}));assert.equal(status(map,'week12').status,'passed');
+  map.set('T12-final-writing',practice({email_word_count:121,pending_status_confirmed:true}));assert.equal(status(map,'week12').status,'needs_review');
+});
+test('placement recommendation depends on quiz, speaking, listening and scheduling',()=>{
+  const map=new Map([['placement-quiz',quiz(9)],['placement-listening',practice({listening_correct:9,listening_total:10},null)],['placement-speaking',practice({speaking_seconds:45})],['placement-writing',practice()]]);
+  assert.equal(status(map,'placement').recommendation,'review_weeks1_4');
+  map.set('T04-checkpoint',practice(week4));assert.equal(status(map,'placement').recommendation,'week5');
+  map.set('placement-quiz',quiz(7));assert.equal(status(map,'placement').recommendation,'review_weeks1_4');
+  map.set('placement-quiz',quiz(5));assert.equal(status(map,'placement').recommendation,'week1');
+  map.set('placement-quiz',quiz(10));map.set('placement-speaking',practice({speaking_seconds:29}));assert.equal(status(map,'placement').recommendation,'week1');
+  map.delete('placement-writing');assert.equal(status(map,'placement').status,'pending');
+});
+test('grade practice accepts only relevant measurements, computes email word count and exposes only listening script',()=>{
+  const submission={mode:'practice',request_id:randomUUID(),duration_seconds:60,text:'Subject: Update\nHi Alex,\nWe checked thirty units.\nBest regards,\nMinh',rubric_scores:scores};
+  assert.equal(countEmailWords(submission.text),4);
+  const rubric={maxScore:8,criteria:Object.keys(scores).map(id=>({id,label:id,max:2}))};
+  const graded=gradeExercise({id:'T12-final-writing',kind:'writing',questions:[],rubric},{...submission,assessment:{pending_status_confirmed:true}},[]);
+  assert.equal(graded.response.assessment.email_word_count,4);
+  assert.throws(()=>gradeExercise({id:'T12-final-writing',kind:'writing',questions:[],rubric},{...submission,assessment:{speaking_seconds:60}},[]),{status:400});
+  assert.equal(submissionSchema.safeParse({...submission,assessment:{email_word_count:100}}).success,false);
+  assert.equal(submissionSchema.safeParse({...submission,assessment:{listening_correct:11,listening_total:10}}).success,false);
+  assert.equal(submissionSchema.safeParse({...submission,assessment:{listening_correct:0}}).success,false);
+  assert.throws(()=>gradeExercise({id:'placement-listening',kind:'listening',questions:[],rubric:{}},{...submission,rubric_scores:{},assessment:{listening_correct:6,listening_total:6}},[]),{status:400});
+  const references=[{kind:'reference',markdown:'> A listening script.\n\n| Answer |\n| --- |\n| 123 |'}];
+  assert.equal(extractListeningScript(references),'');
+  assert.equal(extractListeningScript(references,true),'A listening script.');
+});

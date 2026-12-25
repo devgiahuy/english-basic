@@ -1,0 +1,13 @@
+# Local development / reviewed desired Auth settings.
+# Do not run config push on hosted without explicit approval and review.
+project_id = "english-basic"
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/reset-password"]
+enable_signup = false
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = false

@@ -1,0 +1,33 @@
+{
+  "name": "@english-checkpoint/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host localhost --strictPort --mode hosted",
+    "build": "tsc -p tsconfig.json --noEmit && vite build --mode hosted",
+    "build:production": "tsc -p tsconfig.json --noEmit && vite build --mode production",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@english-checkpoint/shared": "0.1.0",
+    "@heroui/react": "^3.0.0",
+    "@heroui/styles": "^3.0.0",
+    "@supabase/supabase-js": "^2.90.0",
+    "@tanstack/react-query": "^5.90.0",
+    "axios": "^1.12.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.9.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "^4.1.11",
+    "vite": "^7.1.0"
+  }
+}
