@@ -143,9 +143,11 @@ Các file `apps/api/vercel.json` và `apps/web/vercel.json` quy định:
 | Install Command | `npm ci --include=dev` | `npm ci --include=dev` |
 | Build Command | `npm run build` | `npm run build:production` |
 | Framework Preset | Express | Vite |
-| Output Directory | Automatic | `dist` |
+| Output Directory | `dist` | `dist` |
 
 Lỗi `tsc: command not found` xảy ra khi dependency TypeScript (devDependency) không được cài, thường do đặt `NODE_ENV=production` khi chạy npm install. Giữ TypeScript ở devDependencies của từng workspace, cài bằng `--include=dev` và commit lockfile cập nhật. Mỗi app tự build shared trước khi biên dịch. Không cần cài TypeScript global. Vercel import default Express app từ `apps/api/src/app.ts`; frontend có SPA rewrite để tải lại route React Router.
+
+Nếu log Backend báo `No entrypoint found in output directory: "Automatic"`, Vercel đang hiểu Automatic là tên thư mục thật. Không nhập chữ Automatic vào Output Directory. Backend biên dịch sang `apps/api/dist/app.js`; cấu hình `apps/api/vercel.json` cố định `outputDirectory: "dist"` (tương đối với Root Directory `apps/api`) để chọn entrypoint đã biên dịch. Trong Dashboard chọn `dist` hoặc tắt override để dùng cấu hình trong repo.
 
 - Backend: `NODE_ENV=production`, `SERVE_WEB=false`, `CLIENT_URL` = HTTPS origin của frontend (không dấu / cuối), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (Secret, chỉ backend). Không cần `PORT`, `HOST`, database password hoặc `DATABASE_URL`.
 - Frontend: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_URL` = HTTPS URL của backend + `/api/v1`. Không đặt secret trong biến VITE. Sau khi sửa env, redeploy project.
