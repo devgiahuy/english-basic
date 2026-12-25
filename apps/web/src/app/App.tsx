@@ -14,9 +14,20 @@ const StatisticsPage=lazy(()=>import('../pages/StatisticsPage').then(m=>({defaul
 import { LearningLayout } from './LearningLayout';
 import { AuthProvider, useAuth } from './AuthProvider';
 
+function FullscreenLoader({ label }: { label: string }) {
+  return (
+    <main className="grid min-h-dvh place-items-center bg-[#f3f6f4] px-4 text-center">
+      <div className="space-y-3">
+        <div className="mx-auto size-9 animate-spin rounded-full border-2 border-[#cce3d8] border-t-[#146354]" />
+        <p className="text-sm font-medium text-slate-600">{label}</p>
+      </div>
+    </main>
+  );
+}
+
 function ProtectedLearning() {
   const { loading, session, recovery } = useAuth();
-  if (loading) return <main className="grid min-h-screen place-items-center text-sm text-slate-600">Đang kiểm tra phiên đăng nhập...</main>;
+  if (loading) return <FullscreenLoader label="Đang kiểm tra phiên đăng nhập..." />;
   if (!session) return <Navigate to="/login" replace/>;
   if (recovery) return <Navigate to="/reset-password" replace/>;
   return <LearningLayout/>;
@@ -24,7 +35,7 @@ function ProtectedLearning() {
 
 export function App() {
   return (
-    <AuthProvider><Suspense fallback={<main className="grid min-h-screen place-items-center text-sm text-slate-600">Đang tải trang...</main>}><Routes>
+    <AuthProvider><Suspense fallback={<FullscreenLoader label="Đang tải trang..." />}><Routes>
       <Route path="/" element={<Navigate to="/dashboard" replace/>} />
       <Route path="/login" element={<AuthPage key="login" mode="login"/>}/>
       <Route path="/forgot-password" element={<AuthPage key="forgot" mode="forgot"/>}/>
